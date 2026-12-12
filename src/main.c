@@ -6,11 +6,30 @@
 #include "corredor.h" 
 #include <pthread.h>
 
-#define QTD_ROBOS 16
-int main() {
-    pthread_t threads[QTD_ROBOS]; //armazena os ids das threads
-    Robo robos[QTD_ROBOS];//informacoes dos robos
+int main(int argc, char *argv[]) {
+    if(argc != 2){
+        printf("uso: %s <qtd de robos>\n", argv[0]);
+        return EXIT_FAILURE;
+    }
+
+    char *fim;
+    long qtd = strtol(argv[1], &fim, 10);
+    if(fim == argv[1] || *fim != '\0' || qtd < 1 || qtd > 1024){
+        printf("Informe uma quantidade entre 1 e 1024 robos\n");
+        return EXIT_FAILURE;
+    }
+    int qtdRobos = (int)qtd;
+
+    pthread_t *threads = malloc(qtdRobos * sizeof(pthread_t));
+    Robo *robos = malloc(qtdRobos * sizeof(Robo));
     int threadsCriadas = 0;
+
+    if(threads == NULL || robos == NULL){
+        printf("Erro ao alocar memoria\n");
+        free(threads);
+        free(robos);
+        return EXIT_FAILURE;
+    }
 
     srand((unsigned int)time(NULL));
 
@@ -18,7 +37,7 @@ int main() {
     printf("Sistema de controle do corredor\n");
     printf("=========================================\n");
 
-    for(int i = 0; i < QTD_ROBOS; i++){
+    for(int i = 0; i < qtdRobos; i++){
         criarRobo(&robos[i], i+1);
         //cria thread e passa endereco do robo 
         int retornoRobo = pthread_create(&threads[i], NULL, executarRobo, &robos[i]);
@@ -40,5 +59,10 @@ int main() {
         }
     }
     printf("\nThreads finalizadas: %d\n", threadsCriadas);
-    return 0;
+    free(threads);
+    free(robos);
+    if(threadsCriadas != qtdRobos)
+        return EXIT_FAILURE;
+
+    return EXIT_SUCCESS;
 }

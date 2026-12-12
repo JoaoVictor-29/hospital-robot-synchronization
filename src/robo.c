@@ -2,7 +2,6 @@
 #include <stdlib.h>
 #include <pthread.h>
 #include <time.h>
-#include <errno.h> //usei pra verificar interrupcoes e erros
 #include "robo.h"
 
 void criarRobo(Robo *robo, int id){
@@ -26,6 +25,9 @@ void *executarRobo(void *arg){
     else
         printf("Robo %d criado -- B -> A\n", robo->id);
 
+    aguardarEntrada(robo);
+    moverRobo(robo);
+
     finalizarRobo();
     return NULL;
 }
@@ -35,4 +37,16 @@ static void esperaMs(int tempo){
     struct timespec intervalo;
     intervalo.tv_sec = tempo / 1000; //armazena a parte inteira do tempo em seg
     intervalo.tv_nsec = (tempo % 1000) * 1000000L;//converter ms q restam em ns
+    nanosleep(&intervalo, NULL);//supende a execucao da thread durante o intervalo
+}
+
+void aguardarEntrada(Robo *robo){
+    esperaMs(robo->tempoChegada);
+    printf("Robo %d chegou ao corredor\n", robo->id);
+}
+
+void moverRobo(Robo *robo){// essa funcao simula o deslocamento dentro do corredor
+    printf("Robo %d iniciou movimentacao\n", robo ->id);
+    esperaMs(robo ->tempoTravessia);
+    printf("Robo %d terminou movimentacao\n", robo->id);
 }
