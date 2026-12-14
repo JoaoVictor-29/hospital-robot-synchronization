@@ -3,6 +3,9 @@
 #include <pthread.h>
 #include <time.h>
 #include "robo.h"
+#include "corredor.h"
+#include <stdlib.h>
+
 
 void criarRobo(Robo *robo, int id){
     robo ->id = id;
@@ -11,7 +14,7 @@ void criarRobo(Robo *robo, int id){
     robo ->tempoTravessia = 100 + rand() % 201;
 }
 
-void finalizarRobo(){
+void finalizarRobo(void){
     //encerre so a thread que chamou essa fubcao
     pthread_exit(NULL); 
 }
@@ -26,8 +29,9 @@ void *executarRobo(void *arg){
         printf("Robo %d criado -- B -> A\n", robo->id);
 
     aguardarEntrada(robo);
+    solicitarAcesso(robo);
     moverRobo(robo);
-
+    sairCorredor(robo);
     finalizarRobo();
     return NULL;
 }

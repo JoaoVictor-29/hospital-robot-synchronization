@@ -31,6 +31,13 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+    if(inicializarCorredor() != 0){
+        printf("Erro ao inicializar corredor\n");
+        free(threads);
+        free(robos);
+        return EXIT_FAILURE;
+    }
+
     srand((unsigned int)time(NULL));
 
     printf("=========================================\n");
@@ -59,8 +66,15 @@ int main(int argc, char *argv[]) {
         }
     }
     printf("\nThreads finalizadas: %d\n", threadsCriadas);
+    int retornoCorredor = destruirCorredor();//destroi o mutex dps que todas as threads finalizaram
     free(threads);
     free(robos);
+
+    if(retornoCorredor != 0){
+        printf("Erro ao destruir corredor\n");
+        return EXIT_FAILURE;
+    }
+
     if(threadsCriadas != qtdRobos)
         return EXIT_FAILURE;
 

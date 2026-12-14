@@ -17,7 +17,7 @@ typedef struct{// struct pra informacoes de um robo. os tempos vao ser em ms pq 
 
 void criarRobo(Robo *robo, int id);
 void *executarRobo(void *arg); //executa tread do robo
-void finalizarRobo();
+void finalizarRobo(void);
 void aguardarEntrada(Robo *robo);
 void moverRobo(Robo *robo);
 #endif
