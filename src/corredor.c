@@ -157,7 +157,7 @@ void solicitarAcesso(Robo *robo){
 
     exibirEstado();
 
-    //espera enquanto o corredor estiver cheio ou tiver robos circulando no sentido contrario
+    //espera ate que todas as condicoes de entrada sejam atendidas
     while(!podeEntrar(robo, vez, *espera)){
         pthread_cond_wait(&corredor.condicao[robo->sentido], &corredor.mutex);
     }
@@ -183,7 +183,6 @@ void liberarAcesso(){
         abort();
     }
 
-    //sinaliza os dois sentidos se o corredor estiver vazio
     if(corredor.qtdDentroCorredor == 0){
         if(corredor.prioriSentido != SEM_SENTIDO)
             acordaRobo(corredor.prioriSentido);
